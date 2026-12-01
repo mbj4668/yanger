@@ -1712,10 +1712,10 @@ patch_target([], _, _) ->
 
 update_conditional_hooks(#yctx{hooks = Hooks} = Ctx, Module) ->
     FilterF = conditional_hook_filter(Ctx, Module),
-    PreMkSn = lists:zf(FilterF, Hooks#hooks.pre_mk_sn),
-    PostMkSn = lists:zf(FilterF, Hooks#hooks.post_mk_sn),
-    PostExpandModule = lists:zf(FilterF, Hooks#hooks.post_expand_module),
-    PostExpandSn = lists:zf(FilterF, Hooks#hooks.post_expand_sn),
+    PreMkSn = lists:filtermap(FilterF, Hooks#hooks.pre_mk_sn),
+    PostMkSn = lists:filtermap(FilterF, Hooks#hooks.post_mk_sn),
+    PostExpandModule = lists:filtermap(FilterF, Hooks#hooks.post_expand_module),
+    PostExpandSn = lists:filtermap(FilterF, Hooks#hooks.post_expand_sn),
     Ctx#yctx{
         hooks = Hooks#hooks{
             pre_mk_sn = PreMkSn,
@@ -4701,7 +4701,7 @@ prune_identities_status(Ids, MaxStatusN) ->
     ).
 
 prune_augment_status(Augs, MaxStatusN) ->
-    lists:zf(
+    lists:filtermap(
         fun(#augment{children = Chs, status = Status} = A) ->
             case n(Status) =< MaxStatusN of
                 true ->
@@ -4719,7 +4719,7 @@ prune_augment_status(Augs, MaxStatusN) ->
     ).
 
 prune_remote_augment_status(RAugs, MaxStatusN) ->
-    lists:zf(
+    lists:filtermap(
         fun({RemoteModule, Augs}) ->
             case prune_augment_status(Augs, MaxStatusN) of
                 [] ->
@@ -5455,7 +5455,7 @@ get_updated_children(TargetName, TargetNode, Children, M, Ctx) ->
                     %% get the (successfully) augmented children
                     {
                         [TargetSn | Ancestors],
-                        lists:zf(
+                        lists:filtermap(
                             fun(#sn{name = Name, stmt = {_, _, Pos, _}}) ->
                                 %% if Pos differs, it's a different child
                                 %% - "our" child was dropped as duplicate
