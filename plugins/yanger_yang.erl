@@ -274,7 +274,8 @@ ordinal(Keyword, Order) ->
 update_path(_Stmt, undefined) ->
     undefined;
 update_path(Stmt, CurrP) ->
-    case path_kw(Keyword = yang:stmt_keyword(Stmt)) of
+    Keyword = yang:stmt_keyword(Stmt),
+    case path_kw(Keyword) of
         stop ->
             undefined;
         yes ->
