@@ -654,12 +654,14 @@ print_internal_error(YANGERROR, Reason, StackTrace) ->
                 ]
             );
         DepthStr ->
-            case (catch ?l2i(DepthStr)) of
-                {'EXIT', _} ->
-                    Depth = 20;
-                Depth ->
-                    ok
-            end,
+            Depth =
+                try ?l2i(DepthStr) of
+                    _Depth ->
+                        _Depth
+                catch
+                    _:_ ->
+                        20
+                end,
             local_format_error(
                 "~P\n~P\n",
                 [Reason, Depth, StackTrace, Depth]
